@@ -259,6 +259,13 @@ func gitBlame(root, absFile string) map[int]blameLine {
 // scanPath varre um arquivo ou pasta local e monta o relatório.
 // ref é a data de referência (AAAA-MM-DD) para o cálculo das idades.
 func scanPath(path, label, ref string) (Report, error) {
+	return scanPathGit(path, label, ref, true)
+}
+
+// scanPathGit é o scanPath com o git blame ligável: a demo desliga o blame
+// para ser determinística mesmo dentro de um clone (no CI, o blame dataria
+// os exemplos pelo commit do upload e zeraria as idades).
+func scanPathGit(path, label, ref string, useGit bool) (Report, error) {
 	refTime, err := time.Parse("2006-01-02", ref)
 	if err != nil {
 		return Report{}, fmt.Errorf("data de referência inválida %q: use AAAA-MM-DD", ref)
@@ -352,7 +359,10 @@ func scanPath(path, label, ref string) (Report, error) {
 
 	// Idade e autor pelo git blame local, quando há repositório.
 	// O blame manda na data; a data escrita no marcador é o reserva.
-	root := gitRoot(base)
+	root := ""
+	if useGit {
+		root = gitRoot(base)
+	}
 	blameCache := map[string]map[int]blameLine{}
 	debts := make([]Debt, 0, len(founds))
 	for _, f := range founds {

@@ -45,7 +45,7 @@ func resolveUserPath(p string) string {
 }
 
 func demoReport() (Report, error) {
-	return scanPath(filepath.Join(projectRoot(), "examples"), "examples/", demoRef)
+	return scanPathGit(filepath.Join(projectRoot(), "examples"), "examples/", demoRef, false)
 }
 
 func printReport(rep Report) {
