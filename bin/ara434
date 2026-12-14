@@ -1,0 +1,9 @@
+#!/bin/sh
+# Lançador do ARA 434 Bússola: compila e roda a partir do código-fonte local.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ARA434_ROOT="$ROOT"
+ARA434_CWD="$PWD"
+export ARA434_ROOT ARA434_CWD
+cd "$ROOT"
+exec go run . "$@"
